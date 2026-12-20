@@ -128,7 +128,7 @@
     '.sh-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#C9A96E,#A07A2C);display:flex;align-items:center;justify-content:center;color:#0F1923;font-weight:800;font-family:Georgia,serif;font-size:17px;position:relative;flex-shrink:0}' +
     '.sh-av .sh-dot{border-color:#0F1923;width:10px;height:10px}' +
     '.sh-name{font-size:15px;font-weight:700;color:#fff}.sh-role{font-size:11px;color:rgba(255,255,255,.5);margin-top:1px}' +
-    '.sh-close{margin-left:auto;background:none;border:0;color:rgba(255,255,255,.5);font-size:20px;cursor:pointer;padding:4px;line-height:1}.sh-close:hover{color:#fff}' +
+    '.sh-close{margin-left:4px;background:none;border:0;color:rgba(255,255,255,.5);font-size:20px;cursor:pointer;padding:4px;line-height:1}.sh-close:hover{color:#fff}' +
     '.sh-msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;background:#FAF7F2}' +
     '.sh-msg{max-width:86%;padding:11px 15px;border-radius:14px;font-size:13.5px;line-height:1.55;word-wrap:break-word}' +
     '.sh-msg.bot{background:#fff;color:#1A1A1A;border:1px solid rgba(196,98,45,.15);border-bottom-left-radius:4px;align-self:flex-start}' +
@@ -147,7 +147,7 @@
     '.sh-face{background:#0F1923;display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0 12px}' +
     '.sh-face video{width:132px;height:132px;border-radius:50%;object-fit:cover;object-position:50% 30%;border:3px solid rgba(201,169,110,.55);background:#16232F}' +
     '.sh-langs{display:flex;gap:6px}.sh-langs button{background:transparent;border:1px solid rgba(201,169,110,.4);color:rgba(245,240,232,.75);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}.sh-langs button.on{background:#C9A96E;color:#0F1923;border-color:#C9A96E}' +
-    '.sh-mute{margin-left:auto;background:none;border:0;color:rgba(255,255,255,.6);font-size:16px;cursor:pointer;padding:4px}' +
+    '.sh-mute{margin-left:auto;margin-right:2px;background:none;border:0;color:rgba(255,255,255,.6);font-size:16px;cursor:pointer;padding:4px}' +
     '.sh-btn img{width:100%;height:100%;border-radius:50%;object-fit:cover}' +
     '.sh-av img{width:100%;height:100%;border-radius:50%;object-fit:cover}' +
     '@media (max-width:600px){.sh-face video{width:104px;height:104px}}' +
@@ -170,7 +170,7 @@
 
     var win = el('div', 'sh-win');
     win.setAttribute('role', 'dialog'); win.setAttribute('aria-label', 'Shreyas chat');
-    win.innerHTML = '<div class="sh-head"><div class="sh-av"><img src="/shreyas/placeholder/face.jpg" alt=""><span class="sh-dot"></span></div><div><div class="sh-name">Shreyas</div><div class="sh-role">AI assistant · Xpert Lab AI</div></div><button class="sh-close" type="button" aria-label="Close chat">✕</button></div>' +
+    win.innerHTML = '<div class="sh-head"><div class="sh-av"><img src="/shreyas/placeholder/face.jpg" alt=""><span class="sh-dot"></span></div><div><div class="sh-name">Shreyas</div><div class="sh-role">AI assistant · Xpert Lab AI</div></div><button class="sh-mute" type="button" aria-label="Mute Shreyas" title="Sound on / off">🔊</button><button class="sh-close" type="button" aria-label="Close chat">✕</button></div>' +
       '<div class="sh-face"><video playsinline muted loop autoplay preload="none" src="" aria-label="Shreyas, AI"></video><div class="sh-langs"><button type="button" data-l="en" class="on">English</button><button type="button" data-l="hi">हिंदी</button></div></div>' +
       '<div class="sh-msgs" aria-live="polite"></div><div class="sh-chips"></div>' +
       '<div class="sh-input"><textarea rows="1" placeholder="Ask me anything about Xpert Lab AI…" aria-label="Your message"></textarea><button class="sh-send" type="button" aria-label="Send"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M14 8L2 2l3 6-3 6 12-6z" fill="#fff"/></svg></button></div>' +
@@ -194,9 +194,15 @@
       })).then(function () { FAQ = window.SHREYAS_FAQ || null; (FAQ || []).forEach(function (x) { byId[x.id] = x; }); });
       return faqLoading;
     }
+    // 20 Dec (Yogesh: "have a mute button in case someone doesn't want to hear"): remembered on this browser.
+    var MUTED = false; try { MUTED = localStorage.getItem('sh_muted') === '1'; } catch (e) {}
+    var muteBtn = win.querySelector('.sh-mute');
+    function showMute() { muteBtn.textContent = MUTED ? '🔇' : '🔊'; muteBtn.setAttribute('aria-label', MUTED ? 'Unmute Shreyas' : 'Mute Shreyas'); }
+    muteBtn.onclick = function () { MUTED = !MUTED; try { localStorage.setItem('sh_muted', MUTED ? '1' : '0'); } catch (e) {} showMute(); if (!face.loop) face.muted = MUTED; };
+    showMute();
     function idleFace() { face.loop = true; face.muted = true; if (face.getAttribute('src') !== IDLE) { face.setAttribute('src', IDLE); face.load(); } face.play().catch(function () {}); }
     function playClip(id) {
-      face.loop = false; face.muted = false; face.onended = idleFace; face.onerror = idleFace;
+      face.loop = false; face.muted = MUTED; face.onended = idleFace; face.onerror = idleFace;
       face.setAttribute('src', '/shreyas/clips/' + id + (LANG === 'hi' ? '-hi' : '') + '.mp4'); face.load();
       face.play().catch(function () { face.muted = true; face.play().catch(function () {}); });
     }
