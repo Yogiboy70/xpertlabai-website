@@ -143,6 +143,14 @@
     '.sh-input textarea{flex:1;border:1.5px solid rgba(0,0,0,.12);border-radius:10px;padding:10px 12px;font-size:13.5px;font-family:inherit;resize:none;outline:none;max-height:80px}.sh-input textarea:focus{border-color:#C4622D}' +
     '.sh-send{width:40px;height:40px;border:0;border-radius:10px;background:#C4622D;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}' +
     '.sh-foot{font-size:11px;color:#8A8A8A;text-align:center;padding:0 14px 10px;background:#fff}.sh-foot a{color:#C4622D;text-decoration:none;font-weight:600}' +
+    /* 20 Dec 2026: the talking face inside the chat (Yogesh: "has to be integrated, not a new standalone page") */
+    '.sh-face{background:#0F1923;display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0 12px}' +
+    '.sh-face video{width:132px;height:132px;border-radius:50%;object-fit:cover;object-position:50% 30%;border:3px solid rgba(201,169,110,.55);background:#16232F}' +
+    '.sh-langs{display:flex;gap:6px}.sh-langs button{background:transparent;border:1px solid rgba(201,169,110,.4);color:rgba(245,240,232,.75);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}.sh-langs button.on{background:#C9A96E;color:#0F1923;border-color:#C9A96E}' +
+    '.sh-mute{margin-left:auto;background:none;border:0;color:rgba(255,255,255,.6);font-size:16px;cursor:pointer;padding:4px}' +
+    '.sh-btn img{width:100%;height:100%;border-radius:50%;object-fit:cover}' +
+    '.sh-av img{width:100%;height:100%;border-radius:50%;object-fit:cover}' +
+    '@media (max-width:600px){.sh-face video{width:104px;height:104px}}' +
     '@media (max-width:600px){.sh-label{display:none}.sh-trigger{bottom:16px;right:16px}.sh-win{right:16px;bottom:82px;width:calc(100vw - 32px);height:calc(100vh - 110px)}}';
 
   var BOT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/><circle cx="9" cy="10" r=".6" fill="#fff"/><circle cx="12.5" cy="10" r=".6" fill="#fff"/><circle cx="16" cy="10" r=".6" fill="#fff"/></svg>';
@@ -158,11 +166,12 @@
     var trigger = el('button', 'sh-trigger');
     trigger.type = 'button';
     trigger.setAttribute('aria-label', 'Chat with Shreyas, our AI assistant');
-    trigger.innerHTML = '<span class="sh-label">Ask Shreyas ✦</span><span class="sh-btn">' + BOT_ICON + '<span class="sh-dot"></span></span>';
+    trigger.innerHTML = '<span class="sh-label">Ask Shreyas ✦</span><span class="sh-btn"><img src="/shreyas/placeholder/face.jpg" alt=""><span class="sh-dot"></span></span>';
 
     var win = el('div', 'sh-win');
     win.setAttribute('role', 'dialog'); win.setAttribute('aria-label', 'Shreyas chat');
-    win.innerHTML = '<div class="sh-head"><div class="sh-av">S<span class="sh-dot"></span></div><div><div class="sh-name">Shreyas</div><div class="sh-role">AI assistant · Xpert Lab AI</div></div><button class="sh-close" type="button" aria-label="Close chat">✕</button></div>' +
+    win.innerHTML = '<div class="sh-head"><div class="sh-av"><img src="/shreyas/placeholder/face.jpg" alt=""><span class="sh-dot"></span></div><div><div class="sh-name">Shreyas</div><div class="sh-role">AI assistant · Xpert Lab AI</div></div><button class="sh-close" type="button" aria-label="Close chat">✕</button></div>' +
+      '<div class="sh-face"><video playsinline muted loop autoplay preload="none" src="" aria-label="Shreyas, AI"></video><div class="sh-langs"><button type="button" data-l="en" class="on">English</button><button type="button" data-l="hi">हिंदी</button></div></div>' +
       '<div class="sh-msgs" aria-live="polite"></div><div class="sh-chips"></div>' +
       '<div class="sh-input"><textarea rows="1" placeholder="Ask me anything about Xpert Lab AI…" aria-label="Your message"></textarea><button class="sh-send" type="button" aria-label="Send"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M14 8L2 2l3 6-3 6 12-6z" fill="#fff"/></svg></button></div>' +
       '<div class="sh-foot">Prefer a person? ' + A('/contact.html', 'Contact us') + ' · ' + MAIL + '</div>';
@@ -172,6 +181,56 @@
 
     var msgs = win.querySelector('.sh-msgs'), chips = win.querySelector('.sh-chips'), input = win.querySelector('textarea');
     var turns = 0;
+
+    // ---- the talking face (20 Dec 2026) ----
+    // His 51 approved answers are recorded in English and Hindi (/shreyas/clips/<id>.mp4, <id>-hi.mp4). A question that
+    // matches one is answered by his face and voice, with the words in the chat. Anything else gets the written answer
+    // below while he listens. The same answers drive /shreyas/ (meeting view).
+    var face = win.querySelector('.sh-face video'), IDLE = '/shreyas/placeholder/idle.mp4', LANG = 'en', FAQ = null, byId = {}, faqLoading = null;
+    function loadFaq() {
+      if (faqLoading) return faqLoading;
+      faqLoading = Promise.all(['/shreyas/faq.js', '/shreyas/match.js'].map(function (src) {
+        return new Promise(function (res) { var sc = document.createElement('script'); sc.src = src + '?v=2026-12-20'; sc.onload = res; sc.onerror = res; document.head.appendChild(sc); });
+      })).then(function () { FAQ = window.SHREYAS_FAQ || null; (FAQ || []).forEach(function (x) { byId[x.id] = x; }); });
+      return faqLoading;
+    }
+    function idleFace() { face.loop = true; face.muted = true; if (face.getAttribute('src') !== IDLE) { face.setAttribute('src', IDLE); face.load(); } face.play().catch(function () {}); }
+    function playClip(id) {
+      face.loop = false; face.muted = false; face.onended = idleFace; face.onerror = idleFace;
+      face.setAttribute('src', '/shreyas/clips/' + id + (LANG === 'hi' ? '-hi' : '') + '.mp4'); face.load();
+      face.play().catch(function () { face.muted = true; face.play().catch(function () {}); });
+    }
+    function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+    function sayOf(x) { return LANG === 'hi' && x.say_hi ? x.say_hi : x.say; }
+    function qOf(x) { return LANG === 'hi' && x.q_hi ? x.q_hi : x.q; }
+    var LINKS = { 'Xpert ATS': '/products/xpert-ats.html', 'Xpert Lens': '/products/xpert-lens.html', 'Xpert IQ': '/products/xpert-iq.html', 'Xpert Insights': '/products/xpert-insights.html',
+      'Xpert Closr': '/products/xpert-closr.html', 'Custom AI Automation': '/products/custom-ai-automation.html', 'xpertcareers.com': 'https://xpertcareers.com', 'Xpert Reels': '/products/xpert-reels.html' };
+    var TO_CONTACT = { demo: 1, pricing: 1, 'no-match': 1, 'lens-try': 1, goodbye: 1, timeline: 1, 'which-product': 1, 'after-go-live': 1 };
+    var TO_ABOUT = { company: 1, thesis: 1, founder: 1, team: 1, 'track-record': 1, 'not-a-wrapper': 1, 'who-for': 1 };
+    function linkFor(x) {
+      if (TO_CONTACT[x.id]) return A('/contact.html', LANG === 'hi' ? 'डेमो के लिए लिखिए →' : 'Request a demo →');
+      if (x.id === 'case-studies') return A('/case-studies/', 'All case studies →');
+      if (x.id === 'lens-pilot') return A('/case-studies/xpert-lens-pilot.html', 'Pilot results →');
+      if (TO_ABOUT[x.id]) return A('/about.html', 'About Xpert Lab AI →');
+      if (x.id === 'ai-yogi') return A('https://www.youtube.com/@AIYogiOfficial', 'AI Yogi on YouTube ↗');
+      return LINKS[x.cat] ? A(LINKS[x.cat], 'More about ' + x.cat + ' →') : '';
+    }
+    function faqFor(text) {
+      if (!FAQ || !window.shreyasMatch) return null;
+      var r = window.shreyasMatch(text, FAQ), f = r && r.faq;
+      if (/[\u0900-\u097F]/.test(text) && (!f || f.id === 'no-match')) {
+        var w = text.replace(/[?।,.!]/g, ' ').split(/\s+/).filter(function (x) { return x.length > 1; }), best = null, bs = 0;
+        FAQ.forEach(function (x) { var h = (x.q_hi || '') + ' ' + (x.say_hi || '').slice(0, 160), sc = 0; w.forEach(function (y) { if (h.indexOf(y) >= 0) sc += y.length > 3 ? 2 : 1; }); if (sc > bs) { bs = sc; best = x; } });
+        if (best && bs >= 3) f = best;
+      }
+      return f && f.id !== 'no-match' ? f : null;
+    }
+    function setLang(l) {
+      LANG = l; Array.prototype.forEach.call(win.querySelectorAll('.sh-langs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-l') === l); });
+      input.placeholder = l === 'hi' ? 'श्रेयस से पूछिए…' : 'Ask me anything about Xpert Lab AI…'; idleFace();
+      loadFaq().then(function () { if (byId.products) setChips(['products', 'which-product', 'demo', 'ai-yogi'].map(function (id) { return byId[id] ? qOf(byId[id]) : null; }).filter(Boolean)); });
+    }
+    Array.prototype.forEach.call(win.querySelectorAll('.sh-langs button'), function (b) { b.onclick = function () { setLang(b.getAttribute('data-l')); }; });
 
     function add(role, html) { var m = el('div', 'sh-msg ' + role, html); msgs.appendChild(m); msgs.scrollTop = msgs.scrollHeight; }
     function setChips(list) {
@@ -185,6 +244,14 @@
       add('user', text.replace(/</g, '&lt;'));
       turns++;
       var typing = el('div', 'sh-typing', '<span></span><span></span><span></span>'); msgs.appendChild(typing); msgs.scrollTop = msgs.scrollHeight;
+      var spoken = faqFor(text);
+      if (spoken) {
+        typing.remove(); playClip(spoken.id);
+        var l = linkFor(spoken);
+        add('bot', esc(sayOf(spoken)) + (l ? '<br><br>' + l : ''));
+        setChips((spoken.next || []).map(function (id) { return byId[id] ? qOf(byId[id]) : null; }).filter(Boolean));
+        return;
+      }
       setTimeout(function () {
         typing.remove();
         var r = reply(text);
@@ -195,8 +262,25 @@
       }, 450);
     }
     function open() {
-      win.classList.add('open'); trigger.querySelector('.sh-label').style.display = 'none';
+      win.classList.add('open'); idleFace(); loadFaq(); trigger.querySelector('.sh-label').style.display = 'none';
       if (!msgs.children.length) {
+        // First open: he greets with his recorded hello (sound allowed, since the visitor just clicked).
+        var greet = function () {
+          if (msgs.children.length) return true;
+          if (!byId.hello) return false;
+          playClip('hello'); add('bot', esc(sayOf(byId.hello)));
+          var nx = (PAGE_TOPIC && NAMES[PAGE_TOPIC] ? ['Tell me about ' + NAMES[PAGE_TOPIC]] : []).concat(['products', 'which-product', 'demo'].map(function (id) { return byId[id] ? qOf(byId[id]) : null; }).filter(Boolean));
+          setChips(nx.slice(0, 4)); return true;
+        };
+        if (FAQ) { greet(); setTimeout(function () { input.focus(); }, 50); return; }
+        loadFaq().then(function () { if (!greet()) fallbackIntro(); });
+        setTimeout(function () { input.focus(); }, 50); return;
+      }
+      setTimeout(function () { input.focus(); }, 50);
+    }
+    function fallbackIntro() {
+      if (msgs.children.length) return;
+      {
         var intro = 'Hello! I\'m <b>Shreyas</b>, the AI assistant at Xpert Lab AI.<br><br>We build AI-native products for Indian MSMEs and mid-size organisations — hiring, AI interviews, finance, research insights, sales and custom automation — plus tools for job seekers and creators.';
         if (PAGE_TOPIC && NAMES[PAGE_TOPIC]) intro += '<br><br>You\'re looking at <b>' + NAMES[PAGE_TOPIC] + '</b> — want the quick version?';
         add('bot', intro + '<br><br>What can I help you with?');
@@ -205,7 +289,7 @@
       }
       setTimeout(function () { input.focus(); }, 50);
     }
-    function close() { win.classList.remove('open'); }
+    function close() { win.classList.remove('open'); try { face.pause(); face.muted = true; } catch (e) {} }
 
     trigger.addEventListener('click', function () { win.classList.contains('open') ? close() : open(); });
     win.querySelector('.sh-close').addEventListener('click', close);
