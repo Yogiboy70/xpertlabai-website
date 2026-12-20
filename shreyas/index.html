@@ -45,6 +45,7 @@ body.talking .ring{border-color:var(--gold);box-shadow:0 0 0 6px rgba(201,169,11
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
 .chip{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--cream);padding:8px 14px;border-radius:999px;font-size:13px;cursor:pointer}
 .chip:hover{border-color:var(--gold);background:rgba(201,169,110,.12)}
+.langs{display:flex;gap:6px;justify-content:center;margin-top:12px}.langs button{background:transparent;border:1px solid var(--line);color:var(--mid);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:600;cursor:pointer}.langs button.on{background:var(--gold);color:var(--navy);border-color:var(--gold)}
 .note{margin-top:18px;font-size:12px;color:var(--mid);display:none}
 .bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(10,17,24,.98) 60%,rgba(10,17,24,0));z-index:5}
 .bar .inner{max-width:720px;margin:0 auto;display:flex;gap:8px;align-items:center;background:var(--navy2);border:1px solid var(--line);border-radius:16px;padding:6px}
@@ -95,6 +96,7 @@ body.meet.started .start{display:none}
   </div>
   <div class="who"><h1>Shreyas</h1><span class="ai" title="Shreyas is an AI, not a person">AI</span></div>
   <p class="sub">Your AI guide to Xpert Lab AI. Ask me anything about what we build.</p>
+  <div class="langs" id="langs"><button type="button" data-l="en" class="on">English</button><button type="button" data-l="hi">हिंदी</button></div>
   <p class="asked" id="asked"></p>
   <div class="caption" id="caption"><span class="dim">Type, tap or speak a question.</span></div>
   <a class="cta" id="cta" href="/contact.html"></a>
@@ -127,6 +129,11 @@ body.meet.started .start{display:none}
       chips = document.getElementById('chips'), cta = document.getElementById('cta'), note = document.getElementById('note'),
       input = document.getElementById('q'), micBtn = document.getElementById('mic'), listenBtn = document.getElementById('listen');
   var IDLE = 'placeholder/idle.mp4', TALK = 'placeholder/speaking.mp4';
+  // 20 Dec 2026: English and Hindi. Each answer has its own clip: clips/<id>.mp4 (English, Shrey's voice) and
+  // clips/<id>-hi.mp4 (Hindi, Vikram's voice). ?lang=hi opens in Hindi.
+  var LANG = new URLSearchParams(location.search).get('lang') === 'hi' ? 'hi' : 'en';
+  function sayOf(f){ return LANG === 'hi' && f.say_hi ? f.say_hi : f.say; }
+  function qOf(f){ return LANG === 'hi' && f.q_hi ? f.q_hi : f.q; }
 
   var PAGES = {'Xpert ATS':['/products/xpert-ats.html','More about Xpert ATS'],'Xpert Lens':['/products/xpert-lens.html','More about Xpert Lens'],
     'Xpert IQ':['/products/xpert-iq.html','More about Xpert IQ'],'Xpert Insights':['/products/xpert-insights.html','More about Xpert Insights'],
@@ -176,8 +183,8 @@ body.meet.started .start{display:none}
     if (window.speechSynthesis) speechSynthesis.cancel();
     stopListeningForSpeech();
     talking = true; document.body.classList.add('talking');
-    asked.textContent = question ? 'You asked: “' + question + '”' : '';
-    caption.textContent = f.say;
+    asked.textContent = question ? (LANG === 'hi' ? 'आपने पूछा: “' : 'You asked: “') + question + '”' : '';
+    caption.textContent = sayOf(f);
     var c = ctaFor(f);
     if (c){ cta.href = c[0]; cta.textContent = c[1]; cta.target = /^https?:/.test(c[0]) ? '_blank' : ''; cta.style.display = 'inline-block'; } else cta.style.display = 'none';
     setChips(f.next);
@@ -189,27 +196,39 @@ body.meet.started .start{display:none}
       if (my !== token || tried) return; tried = true; face.onerror = null; face.onended = null;
       note.style.display = 'block';
       setFace(TALK, true, true);
-      sayWithBrowser(f.say, my, done);
+      sayWithBrowser(sayOf(f), my, done);
     };
-    setFace('clips/' + f.id + '.mp4', false, false);
+    setFace('clips/' + f.id + (LANG === 'hi' ? '-hi' : '') + '.mp4', false, false);
   }
 
   function ask(text){
     text = (text || '').trim(); if (!text) return;
     var r = window.shreyasMatch(text, FAQ);
+    // Hindi typed or spoken in Devanagari: the matcher knows English words, so compare with the Hindi questions too.
+    if (/[\u0900-\u097F]/.test(text) && r.faq.id === 'no-match'){
+      var w = text.replace(/[?।,.!]/g, ' ').split(/\s+/).filter(function(x){ return x.length > 1; }), best = null, bs = 0;
+      FAQ.forEach(function(f){ var h = (f.q_hi || '') + ' ' + (f.say_hi || '').slice(0, 160), sc = 0; w.forEach(function(x){ if (h.indexOf(x) >= 0) sc += x.length > 3 ? 2 : 1; }); if (sc > bs){ bs = sc; best = f; } });
+      if (best && bs >= 3) r = { faq: best, score: bs };
+    }
     if (window.console) console.log('[shreyas]', JSON.stringify(text), '->', r.faq.id, r.score && r.score.toFixed ? r.score.toFixed(1) : r.score, r.ranked || '');
     play(r.faq, text);
   }
-  function playId(id){ if (byId[id]) play(byId[id], byId[id].q.charAt(0) === '(' ? '' : byId[id].q); }
+  function playId(id){ if (byId[id]) play(byId[id], byId[id].q.charAt(0) === '(' ? '' : qOf(byId[id])); }
 
   function setChips(ids){
     chips.innerHTML = '';
     (ids || []).forEach(function(id){
       var f = byId[id]; if (!f) return;
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = f.q;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = qOf(f);
       b.onclick = function(){ playId(id); }; chips.appendChild(b);
     });
   }
+
+  // ---- language ----
+  function setLang(l){ LANG = l; Array.prototype.forEach.call(document.querySelectorAll('#langs button'), function(b){ b.classList.toggle('on', b.getAttribute('data-l') === l); });
+    input.placeholder = l === 'hi' ? 'श्रेयस से पूछिए…' : 'Ask Shreyas a question…'; token++; if (window.speechSynthesis) speechSynthesis.cancel(); idle();
+    caption.innerHTML = '<span class="dim">' + (l === 'hi' ? 'सवाल लिखिए, बोलिए या नीचे से चुनिए।' : 'Type, tap or speak a question.') + '</span>'; asked.textContent = ''; cta.style.display = 'none'; setChips(START); }
+  Array.prototype.forEach.call(document.querySelectorAll('#langs button'), function(b){ b.onclick = function(){ setLang(b.getAttribute('data-l')); }; });
 
   // ---- typing ----
   document.getElementById('send').onclick = function(){ ask(input.value); input.value = ''; };
@@ -219,7 +238,7 @@ body.meet.started .start{display:none}
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, mode = null, wantListen = false;
   if (!SR){ micBtn.style.display = 'none'; listenBtn.style.display = 'none'; }
   function makeRec(continuous){
-    var r = new SR(); r.lang = 'en-IN'; r.interimResults = false; r.continuous = continuous; r.maxAlternatives = 1; return r;
+    var r = new SR(); r.lang = LANG === 'hi' ? 'hi-IN' : 'en-IN'; r.interimResults = false; r.continuous = continuous; r.maxAlternatives = 1; return r;
   }
   micBtn.onclick = function(){
     if (!SR) return;
@@ -265,7 +284,8 @@ body.meet.started .start{display:none}
   // Hooks for later: a meeting bot or another page can drive him.
   window.shreyasAsk = ask; window.shreyasPlay = playId;
 
-  setChips(['products','who-are-you','which-product','demo']);
+  var START = ['products','who-are-you','which-product','ai-yogi','demo'];
+  setLang(LANG);
   if (MEET) caption.textContent = '';
 })();
 </script>
