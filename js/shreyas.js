@@ -121,13 +121,13 @@
     '.sh-trigger:hover .sh-btn{transform:scale(1.07)}' +
     '.sh-btn svg{width:26px;height:26px}' +
     '.sh-dot{position:absolute;bottom:1px;right:1px;width:12px;height:12px;border-radius:50%;background:#22C55E;border:2px solid #fff}' +
-    '.sh-win{position:fixed;bottom:92px;right:24px;z-index:2001;width:380px;max-width:calc(100vw - 32px);height:540px;max-height:calc(100vh - 120px);background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.2),0 0 0 1px rgba(0,0,0,.06);display:none;flex-direction:column;overflow:hidden;font-family:Inter,system-ui,sans-serif;animation:shOpen .28s cubic-bezier(.16,1,.3,1)}' +
+    '.sh-win{position:fixed;bottom:92px;right:24px;z-index:2001;width:480px;max-width:calc(100vw - 32px);height:720px;max-height:calc(100vh - 110px);background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.2),0 0 0 1px rgba(0,0,0,.06);display:none;flex-direction:column;overflow:hidden;font-family:Inter,system-ui,sans-serif;animation:shOpen .28s cubic-bezier(.16,1,.3,1)}' +
     '.sh-win.open{display:flex}' +
     '@keyframes shOpen{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}' +
-    '.sh-head{background:#0F1923;padding:14px 18px;display:flex;align-items:center;gap:12px}' +
+    '.sh-head{background:#0F1923;padding:16px 18px;display:flex;align-items:center;gap:12px}' +
     '.sh-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#C9A96E,#A07A2C);display:flex;align-items:center;justify-content:center;color:#0F1923;font-weight:800;font-family:Georgia,serif;font-size:17px;position:relative;flex-shrink:0}' +
     '.sh-av .sh-dot{border-color:#0F1923;width:10px;height:10px}' +
-    '.sh-name{font-size:15px;font-weight:700;color:#fff}.sh-role{font-size:11px;color:rgba(255,255,255,.5);margin-top:1px}' +
+    '.sh-name{font-size:20px;font-weight:700;color:#fff}.sh-role{font-size:11px;color:rgba(255,255,255,.5);margin-top:1px}' +
     '.sh-close{margin-left:4px;background:none;border:0;color:rgba(255,255,255,.5);font-size:20px;cursor:pointer;padding:4px;line-height:1}.sh-close:hover{color:#fff}' +
     '.sh-msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;background:#FAF7F2}' +
     '.sh-msg{max-width:86%;padding:11px 15px;border-radius:14px;font-size:13.5px;line-height:1.55;word-wrap:break-word}' +
@@ -145,13 +145,13 @@
     '.sh-foot{font-size:11px;color:#8A8A8A;text-align:center;padding:0 14px 10px;background:#fff}.sh-foot a{color:#C4622D;text-decoration:none;font-weight:600}' +
     /* 20 Dec 2026: the talking face inside the chat (Yogesh: "has to be integrated, not a new standalone page") */
     '.sh-face{flex-shrink:0}' +
-    '.sh-face video{display:block;width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 30%;border:2px solid rgba(201,169,110,.6);background:#16232F}' +
+    '.sh-face video{display:block;width:156px;height:156px;border-radius:50%;object-fit:cover;object-position:50% 30%;border:2px solid rgba(201,169,110,.6);background:#16232F}' +
     '.sh-who{display:flex;flex-direction:column;gap:7px}.sh-ai{font-size:10px;font-weight:700;background:#C9A96E;color:#0F1923;border-radius:4px;padding:1px 5px;vertical-align:2px;margin-left:3px}' +
     '.sh-langs{display:flex;gap:6px}.sh-langs button{background:transparent;border:1px solid rgba(201,169,110,.4);color:rgba(245,240,232,.75);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}.sh-langs button.on{background:#C9A96E;color:#0F1923;border-color:#C9A96E}' +
     '.sh-mute{margin-left:auto;margin-right:2px;background:none;border:0;color:rgba(255,255,255,.6);font-size:16px;cursor:pointer;padding:4px}' +
     '.sh-btn img{width:100%;height:100%;border-radius:50%;object-fit:cover}' +
     '.sh-av img{width:100%;height:100%;border-radius:50%;object-fit:cover}' +
-    '@media (max-width:600px){.sh-face video{width:68px;height:68px}}' +
+    '@media (max-width:600px){.sh-face video{width:104px;height:104px}}' +
     '@media (max-width:600px){.sh-label{display:none}.sh-trigger{bottom:16px;right:16px}.sh-win{right:16px;bottom:82px;width:calc(100vw - 32px);height:calc(100vh - 110px)}}';
 
   var BOT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/><circle cx="9" cy="10" r=".6" fill="#fff"/><circle cx="12.5" cy="10" r=".6" fill="#fff"/><circle cx="16" cy="10" r=".6" fill="#fff"/></svg>';
