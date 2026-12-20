@@ -144,13 +144,14 @@
     '.sh-send{width:40px;height:40px;border:0;border-radius:10px;background:#C4622D;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}' +
     '.sh-foot{font-size:11px;color:#8A8A8A;text-align:center;padding:0 14px 10px;background:#fff}.sh-foot a{color:#C4622D;text-decoration:none;font-weight:600}' +
     /* 20 Dec 2026: the talking face inside the chat (Yogesh: "has to be integrated, not a new standalone page") */
-    '.sh-face{background:#0F1923;display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0 12px}' +
-    '.sh-face video{width:132px;height:132px;border-radius:50%;object-fit:cover;object-position:50% 30%;border:3px solid rgba(201,169,110,.55);background:#16232F}' +
+    '.sh-face{flex-shrink:0}' +
+    '.sh-face video{display:block;width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 30%;border:2px solid rgba(201,169,110,.6);background:#16232F}' +
+    '.sh-who{display:flex;flex-direction:column;gap:7px}.sh-ai{font-size:10px;font-weight:700;background:#C9A96E;color:#0F1923;border-radius:4px;padding:1px 5px;vertical-align:2px;margin-left:3px}' +
     '.sh-langs{display:flex;gap:6px}.sh-langs button{background:transparent;border:1px solid rgba(201,169,110,.4);color:rgba(245,240,232,.75);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}.sh-langs button.on{background:#C9A96E;color:#0F1923;border-color:#C9A96E}' +
     '.sh-mute{margin-left:auto;margin-right:2px;background:none;border:0;color:rgba(255,255,255,.6);font-size:16px;cursor:pointer;padding:4px}' +
     '.sh-btn img{width:100%;height:100%;border-radius:50%;object-fit:cover}' +
     '.sh-av img{width:100%;height:100%;border-radius:50%;object-fit:cover}' +
-    '@media (max-width:600px){.sh-face video{width:104px;height:104px}}' +
+    '@media (max-width:600px){.sh-face video{width:68px;height:68px}}' +
     '@media (max-width:600px){.sh-label{display:none}.sh-trigger{bottom:16px;right:16px}.sh-win{right:16px;bottom:82px;width:calc(100vw - 32px);height:calc(100vh - 110px)}}';
 
   var BOT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/><circle cx="9" cy="10" r=".6" fill="#fff"/><circle cx="12.5" cy="10" r=".6" fill="#fff"/><circle cx="16" cy="10" r=".6" fill="#fff"/></svg>';
@@ -170,8 +171,8 @@
 
     var win = el('div', 'sh-win');
     win.setAttribute('role', 'dialog'); win.setAttribute('aria-label', 'Shreyas chat');
-    win.innerHTML = '<div class="sh-head"><div class="sh-av"><img src="/shreyas/placeholder/face.jpg" alt=""><span class="sh-dot"></span></div><div><div class="sh-name">Shreyas</div><div class="sh-role">AI assistant · Xpert Lab AI</div></div><button class="sh-mute" type="button" aria-label="Mute Shreyas" title="Sound on / off">🔊</button><button class="sh-close" type="button" aria-label="Close chat">✕</button></div>' +
-      '<div class="sh-face"><video playsinline muted loop autoplay preload="none" src="" aria-label="Shreyas, AI"></video><div class="sh-langs"><button type="button" data-l="en" class="on">English</button><button type="button" data-l="hi">हिंदी</button></div></div>' +
+    // 20 Dec (Yogesh: "cluttered"): one header row: his talking face, name, language switch, sound and close.
+    win.innerHTML = '<div class="sh-head"><div class="sh-face"><video playsinline muted loop autoplay preload="none" src="" aria-label="Shreyas, AI"></video></div><div class="sh-who"><div class="sh-name">Shreyas <span class="sh-ai">AI</span></div><div class="sh-langs"><button type="button" data-l="en" class="on">English</button><button type="button" data-l="hi">हिंदी</button></div></div><button class="sh-mute" type="button" aria-label="Mute Shreyas" title="Sound on / off">🔊</button><button class="sh-close" type="button" aria-label="Close chat">✕</button></div>' +
       '<div class="sh-msgs" aria-live="polite"></div><div class="sh-chips"></div>' +
       '<div class="sh-input"><textarea rows="1" placeholder="Ask me anything about Xpert Lab AI…" aria-label="Your message"></textarea><button class="sh-send" type="button" aria-label="Send"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M14 8L2 2l3 6-3 6 12-6z" fill="#fff"/></svg></button></div>' +
       '<div class="sh-foot">Prefer a person? ' + A('/contact.html', 'Contact us') + ' · ' + MAIL + '</div>';
